@@ -43,18 +43,42 @@ def assemble(args):
                 commands.append({'A': a, 'B': b, 'C': c})
     return commands
 
-def test_mode(command_list):
+def machine_code(command_list):
+    bytes_arr = b''
     for line in command_list:
-        parts = []
-        for key, value in line.items():
-            parts.append(f"{key} = {value}")
-        print(", ".join(parts))
+        command_bits=0
+        size=0
+        command_bits|=(line['A']&((1<<4)-1))<<0
+        command_bits|=(line['B']&((1<<11)-1))<<4
+        if(line['A']==12):
+            size=5
+            command_bits|=(line['C']&((1<<11)-1))<<15
+            command_bits|=(line['D']&((1<<11)-1))<<26
+        elif(line['A']==7):
+            size=5
+            command_bits|=(line['C']&((1<<14)-1))<<15
+            command_bits|=(line['D']&((1<<11)-1))<<29
+        elif(line['A']==5):
+            size=4
+            command_bits|=(line['C']&((1<<11)-1))<<15
+        elif(line['A']==13):
+            size=4
+            command_bits|=(line['C']&((1<<11)-1))<<15
+        bytes_arr+=command_bits.to_bytes(size,byteorder="little")
+    with open("assemble_program.bin","wb") as f:
+        f.write(bytes_arr)
+    print(f'Размер двоичного файла: {len(bytes_arr)} байт')
+    return bytes_arr
+
+def test_mode(bytes_arr):
+    print(", ".join(f'0x{b:02X}' for b in bytes_arr))
 
 def start():
     args = parser()
     command_list = assemble(args)
+    bytes_arr = machine_code(command_list)
     if args.test:
-        test_mode(command_list)
+        test_mode(bytes_arr)
 
 if __name__ == "__main__":
     start()
