@@ -1,5 +1,10 @@
 import argparse
 
+a_const = 13
+a_read = 7
+a_write = 5
+a_sub = 12
+
 def parser():
     parser = argparse.ArgumentParser()
     parser.add_argument('textfile', type = str)
@@ -43,29 +48,29 @@ def assemble(args):
                 commands.append({'A': a, 'B': b, 'C': c})
     return commands
 
-def machine_code(command_list):
+def machine_code(command_list, path):
     bytes_arr = b''
     for line in command_list:
-        command_bits=0
-        size=0
-        command_bits|=(line['A']&((1<<4)-1))<<0
-        command_bits|=(line['B']&((1<<11)-1))<<4
-        if(line['A']==12):
-            size=5
-            command_bits|=(line['C']&((1<<11)-1))<<15
-            command_bits|=(line['D']&((1<<11)-1))<<26
-        elif(line['A']==7):
-            size=5
-            command_bits|=(line['C']&((1<<14)-1))<<15
-            command_bits|=(line['D']&((1<<11)-1))<<29
-        elif(line['A']==5):
-            size=4
-            command_bits|=(line['C']&((1<<11)-1))<<15
-        elif(line['A']==13):
-            size=4
-            command_bits|=(line['C']&((1<<11)-1))<<15
-        bytes_arr+=command_bits.to_bytes(size,byteorder="little")
-    with open("assemble_program.bin","wb") as f:
+        command_bits = 0
+        size = 0
+        command_bits |= (line['A']&((1<<4)-1))<<0
+        command_bits |= (line['B']&((1<<11)-1))<<4
+        if(line['A'] == a_sub):
+            size = 5
+            command_bits |= (line['C']&((1<<11)-1))<<15
+            command_bits |= (line['D']&((1<<11)-1))<<26
+        elif(line['A'] == a_read):
+            size = 5
+            command_bits |= (line['C']&((1<<14)-1))<<15
+            command_bits |= (line['D']&((1<<11)-1))<<29
+        elif(line['A'] == a_write):
+            size = 4
+            command_bits |= (line['C']&((1<<11)-1))<<15
+        elif(line['A'] == a_const):
+            size = 4
+            command_bits |= (line['C']&((1<<11)-1))<<15
+        bytes_arr += command_bits.to_bytes(size,byteorder="little")
+    with open(path, "wb") as f:
         f.write(bytes_arr)
     print(f'Размер двоичного файла: {len(bytes_arr)} байт')
     return bytes_arr
@@ -76,7 +81,7 @@ def test_mode(bytes_arr):
 def start():
     args = parser()
     command_list = assemble(args)
-    bytes_arr = machine_code(command_list)
+    bytes_arr = machine_code(command_list, args.binaryfile)
     if args.test:
         test_mode(bytes_arr)
 
