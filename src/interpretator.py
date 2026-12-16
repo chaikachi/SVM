@@ -1,5 +1,5 @@
 import argparse
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as element_tree
 
 a_const = 13
 a_read = 7
@@ -43,12 +43,12 @@ def command_work(command, data_memory):
         data_memory[command['C']] = data_memory[command['B']]
 
 def save_xml(path, data_memory, start, end):
-    root = ET.Element("memory")
+    root = element_tree.Element("memory")
     for adr in range(start, end+1):
-        cell = ET.SubElement(root, "cell", address = str(adr))
+        cell = element_tree.SubElement(root, "cell", address = str(adr))
         cell.text = str(data_memory[adr])
-    tree = ET.ElementTree(root)
-    ET.indent(tree, space="  ")
+    tree = element_tree.ElementTree(root)
+    element_tree.indent(tree, space="  ")
     tree.write(path, encoding="utf-8", xml_declaration=True)
 
 def start():
